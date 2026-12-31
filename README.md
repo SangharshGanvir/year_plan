@@ -9,3 +9,5 @@ A one-page app for saving every amount from ₹1 to ₹365 once in a year, in an
 Progress is stored only in your browser. Nothing is sent to a server.
 
 To use it, open `index.html` in a browser. There is nothing to install or build.
+
+When hosted over HTTPS it can be installed as an app (PWA) and works offline. `manifest.webmanifest`, `sw.js` and `icons/` provide this.

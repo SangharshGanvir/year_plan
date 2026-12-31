@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>365 Day Savings</title>
+<meta name="description" content="Save every amount from ₹1 to ₹365 once in a year, in any order.">
+<meta name="theme-color" content="#23264f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="365 Savings">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%23f5b021'/><text x='16' y='23' font-size='19' text-anchor='middle' font-family='sans-serif' font-weight='bold' fill='%2323264f'>₹</text></svg>">
 <style>
 :root{
@@ -104,6 +109,7 @@ dialog .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
   <header>
     <div><h1 id="title">365 Day Savings</h1><p class="soft" id="when"></p></div>
     <div class="tools">
+      <button class="main" id="bInstall" hidden>Install app</button>
       <button id="bPrint">Print A4 chart</button>
       <button id="bDown">Download Excel</button>
       <button id="bUp">Upload Excel</button>
@@ -490,6 +496,21 @@ $('file').onchange = async () => {
     else ask('Replace progress on this device?', `The file has ${a.length} days (${rs(sum(a))}). This device has ${b.length} days (${rs(sum(b))}), which will be replaced.`, 'Replace with file', go);
   } catch (e) { ask('Could not load that file', `${e.message} Nothing on this device was changed.`, 'OK', () => {}); }
 };
+
+/* ---------- install as an app (needs a web address, not a local file) ---------- */
+let installer = null;
+const isApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('bInstall').hidden = false; });
+addEventListener('appinstalled', () => { installer = null; $('bInstall').hidden = true; toast('App installed'); });
+$('bInstall').onclick = async () => {
+  if (installer) { const p = installer; installer = null; $('bInstall').hidden = true; await p.prompt(); return; }
+  ask('Install on iPhone or iPad', 'Tap the Share button in Safari, then choose Add to Home Screen. The installed app starts empty, so if you already have savings here, download the Excel file first and upload it in the app.', 'OK', () => {});
+};
+if (location.protocol.startsWith('http')) {
+  if (isApple && !isApp) $('bInstall').hidden = false;
+  navigator.serviceWorker?.register('sw.js').catch(e => console.warn('Offline mode unavailable', e));
+}
 
 /* ---------- start ---------- */
 $('date').value = today(); draw();
